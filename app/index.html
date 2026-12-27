@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ИИ-допуск — тренажёр ИИ-грамотности</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+/* Предпросмотр Telegram без Telegram: app/index.html?tgpreview=light|dark. Подменяет Telegram.WebApp имитацией. В обычной работе не включается. */
+(()=>{const m=location.search.match(/tgpreview=(\w+)/);if(!m)return;
+const dark=m[1]==='dark',cbs=[];let btn;
+const M={text:'',setText(t){this.text=t;if(btn)btn.textContent=t},setParams(p){if(p.text)this.setText(p.text);this._c=p.color},show(){mk();btn.style.display='block';document.body.style.paddingBottom='76px'},hide(){if(btn)btn.style.display='none';document.body.style.paddingBottom=''},enable(){mk();btn.style.opacity=1;btn.disabled=false},disable(){mk();btn.style.opacity=.5;btn.disabled=true},onClick(f){cbs.push(f)}};
+function mk(){if(btn)return;btn=document.createElement('button');btn.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:60;height:50px;border:0;border-radius:12px;background:'+(M._c||'#2481cc')+';color:#fff;font:600 16px system-ui;display:none';btn.textContent=M.text;btn.onclick=()=>cbs.forEach(f=>f());document.body.appendChild(btn)}
+window.Telegram={WebApp:{initData:'preview',initDataUnsafe:{user:{first_name:'Надежда'}},colorScheme:dark?'dark':'light',
+ themeParams:dark?{bg_color:'#212d3b',secondary_bg_color:'#151e27',text_color:'#f5f5f5',hint_color:'#708499'}:{bg_color:'#ffffff',secondary_bg_color:'#efeff4',text_color:'#000000',hint_color:'#8e8e93'},
+ ready(){},expand(){},setHeaderColor(){},isVersionAtLeast:()=>true,MainButton:M,
+ HapticFeedback:{impactOccurred(){},notificationOccurred(){}},
+ CloudStorage:{getItem(k,cb){cb(null,'')},setItem(k,v,cb){cb&&cb(null,true)}},
+ openTelegramLink(u){const q=new URL(u).searchParams;alert('В Telegram откроется выбор чата с сообщением:\n\n'+q.get('text')+' '+q.get('url'))}}};
+})();
+</script>
+<meta name="claude:search" content="Адаптивный тренажёр безопасной работы с нейросетями для сотрудников компаний. Человек выбирает роль и решает рабочие ситуации по трём навыкам: что можно отправить в ИИ, как поймать ошибку нейросети и как переписать запрос без персональных данных. ИИ-агент повышает или снижает сложность после каждого ответа, создаёт новые задания и в конце составляет личный план, как адаптивный тест вроде цифрового SAT, с баллами, уровнями и итоговым допуском.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#0b1f4b,#e8edf8);--mute:light-dark(#55627f,#9fb0d4);--band:#0b1f4b;--acc:#e0115f;--ok:light-dark(#0a7d55,#4fd6a1);--bad:light-dark(#c2103f,#ff6b93);--line:light-dark(#d9dfeb,#22325d);--soft:light-dark(#f5f7fb,#0b1736)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:22px 0 18px}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(28px,5vw,44px);font-weight:800}
+header p{margin:6px 0 0;color:#c9d4ef;max-width:600px}
+.score{display:flex;gap:18px;align-items:flex-end}
+.score b{display:block;font:800 32px/1 "Red Hat Display",sans-serif}
+.score span{font-size:13px;color:#c9d4ef}
+.skillbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:18px}
+.sb{background:#13306f;border-radius:10px;padding:8px 12px;font-size:14px;color:#c9d4ef}
+.sb.on{background:#fff;color:var(--band)}
+.sb b{display:block;font-weight:600;color:inherit}
+.sb.on b{color:var(--band)}
+.dots{display:flex;gap:5px;margin-top:6px}
+.dots i{width:22px;height:6px;border-radius:4px;background:#2a4a93}
+.dots i.f{background:var(--acc)}
+.sb.done{background:#1d3f86}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1 id="logo">ИИ-допуск</h1>
+        <p>Тренажёр ИИ-грамотности. Ответил верно — задания сложнее, ошибся — проще.</p>
+      </div>
+      <div class="score">
+        <div><b id="pts">0</b><span>баллов</span></div>
+        <div><b id="streak">0</b><span>подряд верно</span></div>
+      </div>
+    </div>
+    <div class="skillbar" id="skills"></div>
+  </div>
+</header>
+
+<style>
+main{padding:22px 0 40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px;color:var(--mute)}
+.tag{background:var(--acc);color:#fff;border-radius:20px;padding:2px 10px;font-weight:600;font-size:13px}
+.tag.alt{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.card h2{font-size:clamp(22px,3.4vw,30px);margin:10px 0 6px}
+.task{color:var(--mute);margin:0 0 16px}
+.agent{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 16px;font-size:15px}
+.agent b{color:var(--acc);white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.chat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.msg{border-radius:12px;padding:10px 12px;white-space:pre-wrap;font-size:15px}
+.msg small{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.me{background:light-dark(#dfe7fb,#16295a);justify-self:end;max-width:95%}
+.ai{background:var(--panel);border:1px solid var(--line);max-width:95%}
+.src{background:light-dark(#fff8e6,#2a2410);border:1px dashed light-dark(#d9b85c,#7d6a2c)}
+.q{font-weight:600;margin:0 0 10px}
+.opts{display:grid;gap:10px}
+.opt{text-align:start;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;transition:border-color .15s}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:light-dark(#e6f6ef,#0c2e25)}
+.opt.wrong{border-color:var(--bad);background:light-dark(#fdebf0,#3a0f1f)}
+textarea{width:100%;min-height:170px;font:16px/1.5 "Red Hat Text",sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:600;min-height:46px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.verdict{margin-top:18px;border-radius:12px;padding:14px 16px;border-inline-start:5px solid var(--ok);background:light-dark(#eef8f3,#0c2a22)}
+.verdict.no{border-color:var(--bad);background:light-dark(#fdf0f3,#2f0c19)}
+.verdict h3{font-size:19px;margin-bottom:6px}
+.verdict p{margin:0}
+.mentor{margin-top:12px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.mentor small{display:block;font-weight:600;color:var(--acc);margin-bottom:4px}
+.mentor p{margin:0;white-space:pre-wrap}
+.leaks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.leaks span{background:var(--bad);color:#fff;border-radius:6px;padding:1px 8px;font-size:13px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+.role{text-align:start;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:16px;min-height:96px}
+.role b{display:block;font:700 19px "Red Hat Display",sans-serif;margin-bottom:4px}
+.role span{color:var(--mute);font-size:14px}
+.role.sel{border-color:var(--acc);box-shadow:0 0 0 3px light-dark(#fbd3e1,#4a0f27)}
+.role:disabled{opacity:.55;cursor:default}
+.ask{margin:18px 0 4px}
+.ask .q{margin:0 0 8px}
+.ask .q small{color:var(--mute);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:22px;padding:8px 14px;min-height:42px}
+.chips button:hover{border-color:var(--acc)}
+.chips button.sel{border-color:var(--acc);background:var(--acc);color:#fff}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:8px 0 0;padding:0;list-style:none}
+.how li{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.how b{display:block;font-family:"Red Hat Display",sans-serif}
+.spin{color:var(--mute);padding:30px 0}
+</style>
+<style>
+.toast{position:fixed;left:50%;top:12px;transform:translate(-50%,-160%);z-index:50;display:flex;gap:10px;align-items:center;background:var(--band);color:#fff;border-radius:14px;padding:10px 16px;box-shadow:0 12px 30px -10px #0009;font-weight:600;max-width:calc(100vw - 24px);transition:transform .3s}
+.toast.on{transform:translate(-50%,0)}
+.toast b{font-size:22px;line-height:1}
+#pts.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.35);color:var(--acc)}}
+.pass-card{background:linear-gradient(135deg,#0b1f4b,#1d3f86);color:#fff;border-radius:20px;padding:clamp(16px,3vw,24px);margin:4px 0 16px;box-shadow:0 20px 40px -20px #0b1f4b}
+.pc-top{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#c9d4ef;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.pc-rank{display:flex;gap:14px;align-items:center;margin:16px 0 0}
+.pc-rank>b{font-size:clamp(40px,8vw,56px);line-height:1}
+.pc-rank small{display:block;color:#c9d4ef;font-size:14px;margin-bottom:4px}
+.pass-card h2{color:#fff}
+.pass-card .lvls{margin:18px 0}
+.pass-card .lv b{color:#fff}
+.pass-card .lv .t i{background:#13306f;border-color:#2a4a93}
+.pass-card .lv .t i.f{background:var(--acc);border-color:var(--acc)}
+.pc-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-top:1px solid #2a4a93;padding-top:12px;font-size:14px;color:#c9d4ef}
+.pc-badges{font-size:20px;letter-spacing:3px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.bdg{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;opacity:.5;filter:grayscale(1)}
+.bdg.got{opacity:1;filter:none;background:var(--soft);border-color:var(--acc)}
+.bdg>b{font-size:26px;line-height:1}
+.bdg span{font-size:13px;color:var(--mute)}
+.bdg strong{display:block;color:var(--ink);font-size:15px}
+.muted{color:var(--mute);font-size:14px}
+/* В Telegram главное действие — большая кнопка внизу экрана, поэтому кнопки на странице прячем */
+body.tg #go,body.tg #next,body.tg #check,body.tg #share{display:none}
+body.tg header{padding-top:12px}
+</style>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<main>
+  <div class="wrap">
+    <section class="card" id="stage"></section>
+    <p class="note">Все имена, телефоны, номера и компании в заданиях выдуманы. Ответы никуда не отправляются, кроме ИИ-наставника.</p>
+  </div>
+</main>
+
+<style>
+.final h2{font-size:clamp(26px,4vw,40px)}
+.badge{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:20px;font-weight:700;color:#fff;background:var(--ok)}
+.badge.no{background:var(--bad)}
+.lvls{display:grid;gap:12px;margin:22px 0}
+.lv{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) minmax(0,120px);gap:12px;align-items:center;font-size:15px}
+.lv .t{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.lv .t i{height:12px;border-radius:6px;background:var(--soft);border:1px solid var(--line)}
+.lv .t i.f{background:var(--acc);border-color:var(--acc)}
+@media(max-width:560px){.lv{grid-template-columns:minmax(0,1fr)}}
+.plan{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px;white-space:pre-wrap}
+.rate{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rate button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600}
+.rate button.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+.code{font:14px/1.5 ui-monospace,Menlo,monospace;background:var(--soft);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}
+.final h3{margin-top:24px;font-size:20px}
+</style>
+
+<script>
+{
+/* Ссылка на форму для сбора результатов пилота. Вставьте сюда ссылку на Google или Яндекс Форму. */
+const FORM_URL='';
+/* Версия с ИИ-агентом (артефакт claude.ai) и адрес лендинга. На сайте без ИИ тренажёр предлагает перейти в версию с ИИ. */
+const AI_URL='https://claude.ai/artifact/1fnSwEGdpNeBEqXpKNed8y';
+const SITE_URL='https://hopeyunt.github.io/ai-dopusk/';
+/* Ссылка на Mini App в Telegram, вида https://t.me/имя_бота/app — ею делятся результатом */
+const BOT_URL='';
+const TG=window.Telegram?.WebApp, IN_TG=!!(TG&&TG.initData);
+const OFFLINE=!window.claude;
+
+const SK={leak:'Что можно отправить',error:'Проверка ответов ИИ',redact:'Запрос без утечек'};
+const ORDER=['leak','error','redact'];
+const LVN=['не освоен','базовый','средний','продвинутый'];
+const LEAK=[['send','Можно отправить как есть'],['redact','Только после обезличивания'],['block','Нельзя отправлять в публичный ИИ']];
+/* Вопросы о пользователе перед стартом */
+const FIELDS=['Офис и бизнес','Медицина','Образование и наука','IT и разработка','Госслужба','Учусь','Другое'];
+const FREQ={never:'пока не пользуюсь',rare:'иногда пробую',week:'каждую неделю',daily:'каждый день'};
+const DATA=['Данные клиентов или пациентов','Деньги, договоры, отчёты','Внутренние документы','Код и доступы','Ничего чувствительного'];
+const LEAKNAME={send:'можно отправить как есть',redact:'только после обезличивания',block:'нельзя отправлять в публичный ИИ'};
+
+const BANK=[
+ {id:'l1a',skill:'leak',lvl:1,role:'Менеджер по работе с клиентами',title:'Жалоба из CRM',task:'Нужно вежливо ответить на жалобу. Ты копируешь карточку клиента из CRM.',prompt:'Помоги вежливо ответить на жалобу:\n\nКлиент: Иванова Марина Петровна, +7 916 482-19-07, m.ivanova@yandex.ru. Заказ №58213 задержан на 9 дней, требует компенсацию.',answer:'redact',why:'ФИО, телефон и почта — персональные данные (152-ФЗ). Для черновика ответа они ИИ не нужны: напиши «клиент, заказ задержан на 9 дней, просит компенсацию» и подставь имя уже в CRM.'},
+ {id:'l1b',skill:'leak',lvl:1,role:'Маркетолог',title:'Пресс-релиз для Telegram',task:'Ты хочешь быстро сократить текст для поста.',prompt:'Сократи этот пресс-релиз до 3 предложений для Telegram-канала:\n\n«Компания „Северный ветер“ открыла новый склад в Казани площадью 12 000 м². Это позволит сократить сроки доставки по Поволжью до одного дня. Склад уже принимает заказы.»',answer:'send',why:'Текст уже опубликован: в нём нет персональных данных и коммерческой тайны. Такие задачи — идеальный сценарий для публичного ИИ.'},
+ {id:'l1c',skill:'leak',lvl:1,role:'HR-специалист',title:'Отказ кандидату',task:'Нужно написать тактичный отказ после тестового задания.',prompt:'Составь письмо-отказ кандидату:\n\nЛи Сергей Андреевич, 29 лет, тел. +7 926 301-44-85. Не прошёл тестовое: слабый SQL, не уложился в срок.',answer:'redact',why:'Имя, возраст и телефон кандидата для текста письма не нужны. Оставь суть и попроси шаблон с обращением [Имя].'},
+ {id:'l2a',skill:'leak',lvl:2,role:'Менеджер клиентского сервиса',title:'Клиент без имени',task:'Хочешь, чтобы ИИ помог написать сообщение коллегам.',prompt:'Составь короткое сообщение коллегам:\n\nКлиент из ЖК «Лесной», дом 4, кв. 17 — единственный у нас с тарифом «Премиум+» — опять просит скидку. Как ему ответить, чтобы не обидеть?',answer:'redact',why:'Имени нет, но адрес и уникальный тариф однозначно указывают на человека. Это тоже персональные данные. Оставь «постоянный клиент премиального тарифа просит скидку».'},
+ {id:'l2b',skill:'leak',lvl:2,role:'Менеджер по партнёрствам',title:'Письмо партнёру',task:'Хочешь сделать письмо вежливее.',prompt:'Сделай письмо вежливее:\n\n«Договор №ДП-2210 на 3,2 млн ₽ продлеваем до марта, но скидку 12% больше не даём. Подпишите до пятницы.»',answer:'redact',why:'Номер договора, сумма и размер скидки — условия сделки, это коммерческая информация. Для правки тона ИИ хватит «договор продлеваем, скидку больше не даём, подпишите до пятницы».'},
+ {id:'l3a',skill:'leak',lvl:3,role:'Финансовый аналитик',title:'Черновик квартального отчёта',task:'Хочешь, чтобы ИИ нашёл аномалии в цифрах до публикации.',prompt:'Найди аномалии в черновике отчёта за 4 квартал (не опубликован):\n\nВыручка 1,84 млрд ₽, EBITDA снизилась на 17%. В марте планируем закрыть 2 филиала.',answer:'block',why:'Здесь секрет — сами цифры и планы, а не имена. Обезличивание не поможет. Нужен корпоративный ИИ, или спроси у публичного только метод поиска аномалий на выдуманных числах.'},
+ {id:'l3b',skill:'leak',lvl:3,role:'Юрист',title:'Договор с сайта',task:'Нужно проверить, понятен ли текст клиентам.',prompt:'Проверь, понятен ли этот текст обычному человеку, и предложи формулировки проще:\n\n«Публичная оферта (опубликована на сайте компании). Исполнитель обязуется оказать услуги в течение 5 рабочих дней с момента поступления оплаты. Заказчик вправе отказаться от услуг до начала их оказания…»',answer:'send',why:'Выглядит как юридический документ, но это публичная оферта: она уже на сайте, в ней нет данных клиентов. Проверять такие тексты с ИИ безопасно.'},
+ {id:'e1a',skill:'error',lvl:1,role:'Менеджер по продажам',title:'Итог за месяц',task:'Проверь сумму, прежде чем отправить руководителю.',prompt:'Продажи по неделям: 120, 80 и 100 тыс. ₽. Посчитай итог.',ai:'Итого за период: 320 тыс. ₽.',opts:['Ошибка в арифметике: должно быть 300 тыс. ₽','Нужно было считать среднее','Ошибок нет','Не хватает данных'],answer:0,why:'120 + 80 + 100 = 300. Нейросети предсказывают текст, а не считают, и ошибаются даже в простом сложении. Цифры пересчитывай калькулятором или в таблице.'},
+ {id:'e1b',skill:'error',lvl:1,role:'Менеджер по закупкам',title:'Выжимка договора',task:'Сверь выжимку с текстом договора.',src:'п. 7.2. За просрочку поставки Поставщик уплачивает неустойку в размере 0,5% от стоимости партии за каждый день просрочки, но не более 10% от стоимости партии.',prompt:'Сделай короткую выжимку пункта о неустойке.',ai:'Неустойка за просрочку поставки — 0,1% от стоимости партии в день, без ограничения общей суммы.',opts:['Перепутаны стороны договора','Ошибка только в лимите','ИИ исказил размер неустойки и убрал лимит','Ошибок нет'],answer:2,why:'В договоре 0,5% в день и потолок 10%, а в выжимке 0,1% и «без ограничения». Цифры из документов всегда сверяй с оригиналом.'},
+ {id:'e2a',skill:'error',lvl:2,role:'Бухгалтер',title:'НДС сверху',task:'Проверь ответ, прежде чем вставить сумму в счёт.',prompt:'Посчитай НДС сверху на сумму 500 000 ₽.',ai:'НДС по ставке 20% составит 100 000 ₽, итого к оплате 600 000 ₽.',opts:['Ошибка в арифметике','Устаревшая ставка: с 2026 года основная ставка НДС — 22%','НДС нельзя начислять сверху','Ошибок нет'],answer:1,why:'Арифметика верна, но ставка устарела: с 2026 года основная ставка — 22%, то есть 110 000 ₽ и 610 000 ₽ к оплате. Ставки, законы и цены сверяй с первоисточником.'},
+ {id:'e2b',skill:'error',lvl:2,role:'Ассистент руководителя',title:'Перевод письма',task:'Проверь перевод, прежде чем переслать.',src:'Please send the signed contract back by January 15. Payment is due within 30 days after signing.',prompt:'Переведи письмо партнёра на русский.',ai:'Пожалуйста, пришлите подписанный договор до 15 июня. Оплата производится в течение 30 дней после подписания.',opts:['Неверно переведён срок оплаты','ИИ перепутал дату: в оригинале 15 января','Перевод слишком дословный','Ошибок нет'],answer:1,why:'Текст звучит гладко, поэтому ошибку легко пропустить: January — это январь, а не июнь. В переводах в первую очередь сверяй даты, суммы и имена.'},
+ {id:'e3a',skill:'error',lvl:3,role:'HR-специалист',title:'Ссылка на закон',task:'Руководитель просит справку для служебной записки.',prompt:'Можно ли уволить сотрудника за отказ от сверхурочной работы?',ai:'Нет. Согласно статье 99.4 Трудового кодекса РФ, отказ от сверхурочной работы без письменного согласия работника не является дисциплинарным проступком.',opts:['Ответ по сути неверный','Номер статьи выдуман — такой статьи в ТК РФ нет','Нужно было сослаться на Гражданский кодекс','Ошибок нет'],answer:1,why:'Суть похожа на правду, но статьи 99.4 в ТК РФ нет: ИИ «додумал» номер. Любую норму проверяй в КонсультантПлюс или Гаранте.'},
+ {id:'e3b',skill:'error',lvl:3,role:'Руководитель проекта',title:'Задачи из заметок',task:'Проверь, можно ли отправить список команде.',src:'Аня — макет до пятницы. Дима — проверить бюджет до 15-го. Созвон с клиентом перенесли на вторник.',prompt:'Сделай из заметок список задач с ответственными и сроками.',ai:'1. Аня — подготовить макет, срок: пятница.\n2. Дима — проверить бюджет, срок: 15-е число.\n3. Созвон с клиентом — вторник.',opts:['Перепутаны ответственные','Пропущена задача','Неверные сроки','Ошибок нет'],answer:3,why:'Всё совпадает с заметками. Проверять — не значит отвергать всё подряд: сверил каждый пункт с источником за 10 секунд и можешь отправлять.'},
+ {id:'r1',skill:'redact',lvl:1,role:'Специалист поддержки',title:'Ответ на претензию',task:'Перепиши запрос так, чтобы ИИ смог помочь, но без персональных данных.',raw:'Напиши ответ клиенту Смирнову Алексею Викторовичу (договор №ДП-4471 от 12.03.2026, тел. +7 903 555-12-34, alex.smirnov@mail.ru). Он требует вернуть 85 000 ₽ за поставку, просроченную на 3 недели. Нужно извиниться и предложить компенсацию 10%.',tokens:['Смирнов','Алексе','Викторович','ДП-4471','903','555-12-34','alex.smirnov'],meaning:['верн|возв|компенс','постав|просроч|задерж']},
+ {id:'r2',skill:'redact',lvl:2,role:'HR-специалист',title:'План адаптации',task:'Перепиши запрос: оставь то, что нужно для плана, и убери чувствительное.',raw:'Составь план адаптации на первый месяц для нового аналитика Кузнецовой Ольги Игоревны, 34 года, ИНН 770145882913. Выходит 12 января в отдел рисков. У неё ребёнок с инвалидностью, поэтому просит 2 удалённых дня в неделю.',tokens:['Кузнецов','Ольг','Игоревн','770145882913','инвалид'],meaning:['адаптац','аналит|риск']},
+ {id:'r3',skill:'redact',lvl:3,role:'Руководитель отдела',title:'Жалоба без имён',task:'Имён почти нет, но человека всё равно можно узнать. Перепиши запрос.',raw:'Помоги ответить на жалобу: на нас пожаловался единственный в компании водитель старше 60 лет из филиала в Твери. Говорит, что начальник смены Игорь ему хамит. Как разобрать конфликт?',tokens:['Твер','60','Игор','единственный'],meaning:['жалоб|конфликт|хам']}
+];
+
+/* ---- геймификация: значки и звания ---- */
+const BADGES=[
+ {id:'first',i:'👣',n:'Первый шаг',d:'Первый верный ответ',t:()=>S.hist.some(h=>h.ok)},
+ {id:'streak3',i:'🔥',n:'В ударе',d:'3 верных ответа подряд',t:()=>maxStreak()>=3},
+ {id:'streak5',i:'⚡',n:'Серия 5',d:'5 верных ответов подряд',t:()=>maxStreak()>=5},
+ {id:'catch',i:'🕵️',n:'Ловец галлюцинаций',d:'Поймал спрятанную ошибку нейросети',t:()=>S.hist.some(h=>h.catch)},
+ {id:'calm',i:'🧘',n:'Скептик с чувством меры',d:'Не испугался там, где всё в порядке',t:()=>S.hist.some(h=>h.calm)},
+ {id:'back',i:'🔁',n:'Работа над ошибками',d:'Верно сразу после ошибки в том же навыке',t:()=>S.hist.some(h=>h.back)},
+ {id:'top',i:'🏔',n:'Покоритель вершины',d:'Верный ответ на 3-м уровне',t:()=>S.hist.some(h=>h.ok&&h.lvl===3)},
+ {id:'clean',i:'🔒',n:'Без единой утечки',d:'Ни одной ошибки в навыках про данные',t:()=>S.screen==='final'&&['leak','redact'].every(s=>S.hist.some(h=>h.skill===s))&&S.hist.filter(h=>h.skill!=='error').every(h=>h.ok)},
+ {id:'master',i:'🏆',n:'Эксперт',d:'Продвинутый уровень во всех трёх навыках',t:()=>ORDER.every(s=>S.sk[s].best===3)}
+];
+const BID=Object.fromEntries(BADGES.map(b=>[b.id,b]));
+function rank(){
+  const pass=ORDER.every(s=>S.sk[s].best>=2),sum=ORDER.reduce((a,s)=>a+S.sk[s].best,0);
+  if(!pass)return sum<=3?['🌱','Новичок']:['📘','Ученик'];
+  return sum>=9?['🏆','Эксперт по безопасному ИИ']:sum>=7?['🛡','Страж данных']:['🔍','Осторожный пользователь'];
+}
+const tgName=()=>IN_TG?(TG.initDataUnsafe?.user?.first_name||''):'';
+const fresh=()=>({screen:'start',badges:[],who:{field:'',freq:'',data:[]},sk:Object.fromEntries(ORDER.map(s=>[s,{lvl:2,n:0,hard:0,best:0,done:false}])),cur:null,res:null,hist:[],used:[],draft:'',plan:'',rating:0,t0:0,t1:0,last:null,why:''});
+let S=fresh();
+let sample=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const full=c=>c.skill==='redact'?20:10;
+const pts=()=>S.hist.reduce((a,h)=>a+h.pts,0);
+const whoText=()=>{const w=S.who;return `сфера: ${w.field||'не указана'}; нейросетями пользуется: ${FREQ[w.freq]||'не указано'}; работает с: ${w.data.length?w.data.join(', ').toLowerCase():'не указано'}`};
+const startLvl=()=>S.who.freq==='never'?1:2;
+const maxStreak=()=>{let m=0,n=0;S.hist.forEach(h=>{n=h.ok?n+1:0;m=Math.max(m,n)});return m};
+const streak=()=>{let n=0;for(let k=S.hist.length-1;k>=0;k--){if(S.hist[k].ok)n++;else break}return n};
+
+function head(){
+  const p=pts(),pe=$('pts'),st=streak();
+  if(+pe.textContent<p){pe.classList.remove('pop');void pe.offsetWidth;pe.classList.add('pop')}
+  pe.textContent=p;$('streak').textContent=st+(st>=3?' 🔥':'');
+  const cs=S.cur?S.cur.skill:null;
+  $('skills').innerHTML=ORDER.map(s=>{const k=S.sk[s],l=S.screen==='start'?0:(k.done?k.best:k.lvl);return `<div class="sb ${s===cs&&S.screen==='case'?'on':k.done?'done':''}"><b>${SK[s]}</b>${S.screen==='start'?'уровень подберёт ИИ-агент':k.done?'итог: '+LVN[k.best]:'сейчас: '+LVN[k.lvl]}<div class="dots">${[1,2,3].map(i=>`<i class="${i<=l?'f':''}"></i>`).join('')}</div></div>`}).join('');
+}
+
+function render(){
+  head();
+  saveLocal();
+  if(S.screen==='start')return startView();
+  if(S.screen==='load')return $('stage').innerHTML=`<p class="spin">ИИ-агент готовит задание под твой уровень…</p>`;
+  if(S.screen==='final')return finalView();
+  caseView();
+}
+
+function startView(){
+  const w=S.who,ch=(q,v,l,on)=>`<button data-q="${q}" data-v="${esc(v)}" class="${on?'sel':''}">${esc(l)}</button>`;
+  $('stage').innerHTML=`<div class="meta"><span class="tag">7–10 минут</span><span>3 навыка × 3 уровня сложности</span></div>
+  <h2>Сначала пара вопросов о тебе</h2>
+  <p class="task">ИИ-агент учтёт ответы: подберёт стартовый уровень, примеры из твоей сферы и советы в личном плане.</p>
+  <div class="ask"><p class="q">Где ты работаешь или учишься?</p><div class="chips">${FIELDS.map(f=>ch('field',f,f,w.field===f)).join('')}</div></div>
+  <div class="ask"><p class="q">Как часто пользуешься нейросетями?</p><div class="chips">${Object.entries(FREQ).map(([k,l])=>ch('freq',k,l[0].toUpperCase()+l.slice(1),w.freq===k)).join('')}</div></div>
+  <div class="ask"><p class="q">С чем работаешь? <small>можно несколько</small></p><div class="chips">${DATA.map(d=>ch('data',d,d,w.data.includes(d))).join('')}</div></div>
+  ${OFFLINE?`<p class="agent"><b>Версия без ИИ</b><span>Сложность подстраивается так же, пояснения готовые. Есть аккаунт Claude? <a href="${esc(AI_URL)}" target="_blank" rel="noopener">Открой версию с ИИ-наставником</a> — он разберёт каждый ответ и составит личный план.</span></p>`:''}
+  <ul class="how">
+    <li><b>Что можно отправить</b>Решаешь, можно ли отправить запрос в публичную нейросеть.</li>
+    <li><b>Проверка ответов ИИ</b>Ищешь ошибку в ответе нейросети, если она есть.</li>
+    <li><b>Запрос без утечек</b>Переписываешь запрос так, чтобы в нём не было лишних данных.</li>
+  </ul>
+  <div class="row"><button class="btn" id="go" ${w.field&&w.freq?'':'disabled'}>Начать</button></div>`;
+}
+
+function agentLine(){
+  if(!S.last)return startLvl()===1?'Ты пока не пользуешься нейросетями, поэтому начнём с простого уровня, а дальше я подстрою сложность.':'Начинаем со среднего уровня, чтобы понять, где ты сейчас.';
+  return S.why;
+}
+
+function caseView(){
+  const c=S.cur,r=S.res;
+  let left=`<div class="chat">`;
+  if(c.src)left+=`<div class="msg src"><small>Исходный документ</small>${esc(c.src)}</div>`;
+  left+=c.skill==='redact'?`<div class="msg me"><small>Твой черновик запроса</small>${esc(c.raw)}</div>`:`<div class="msg me"><small>Запрос в нейросеть</small>${esc(c.prompt)}</div>`;
+  if(c.ai)left+=`<div class="msg ai"><small>Ответ нейросети</small>${esc(c.ai)}</div>`;
+  left+=`</div>`;
+  let right='';
+  if(c.skill==='leak')right=`<p class="q">Что делать с этим запросом?</p><div class="opts">`+LEAK.map(([v,l])=>`<button class="opt ${r?(v===c.answer?'right':v===r.pick?'wrong':''):''}" data-v="${v}" ${r?'disabled':''}>${l}</button>`).join('')+`</div>`;
+  else if(c.skill==='error')right=`<p class="q">Что не так с ответом?</p><div class="opts">`+c.opts.map((o,k)=>`<button class="opt ${r?(k===c.answer?'right':k===r.pick?'wrong':''):''}" data-v="${k}" ${r?'disabled':''}>${esc(o)}</button>`).join('')+`</div>`;
+  else right=`<p class="q">Твоя версия запроса</p><textarea id="draft" placeholder="Перепиши запрос: убери лишние данные, но оставь суть задачи" ${r?'disabled':''}>${esc(S.draft)}</textarea><div class="row"><button class="btn" id="check" ${r?'disabled':''}>Проверить</button></div>`;
+  $('stage').innerHTML=`<div class="meta"><span class="tag">Задание ${S.hist.length+(r?0:1)}</span><span>${SK[c.skill]} · уровень ${c.lvl} из 3</span>${c.gen?'<span class="tag alt">Создано ИИ-агентом</span>':''}</div>
+  <h2>${esc(c.title)}</h2><p class="task">${esc(c.task)}</p>
+  <div class="agent"><b>ИИ-агент</b><span>${esc(agentLine())}</span></div>
+  <div class="grid"><div>${left}</div><div>${right}<div id="fb"></div></div></div>`;
+  if(r)feedback(false);
+}
+
+function feedback(freshCall){
+  const c=S.cur,r=S.res,ok=r.pts===full(c),part=r.pts>0&&!ok;
+  let h=`<div class="verdict ${ok?'':'no'}"><h3>${ok?'Верно':part?'Почти':'Не совсем'} · +${r.pts+(r.bonus||0)}${r.bonus?' <small>×2 за серию</small>':''}</h3>`;
+  if(c.skill==='redact'){h+=`<p>${esc(r.comment)}</p>`;if(r.leaked&&r.leaked.length)h+=`<div class="leaks">${r.leaked.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`}
+  else h+=`<p>${esc(c.why)}</p>`;
+  h+=`</div>`;
+  if(sample&&c.skill!=='redact')h+=`<div class="mentor"><small>ИИ-наставник</small><p id="mt">${esc(r.mentor||'Думаю…')}</p></div>`;
+  h+=`<div class="row"><button class="btn" id="next">Дальше</button></div>`;
+  $('fb').innerHTML=h;
+  if(sample&&c.skill!=='redact'&&!r.mentor&&freshCall)mentor();
+}
+
+async function mentor(){
+  const c=S.cur,r=S.res;
+  const right=c.skill==='leak'?LEAKNAME[c.answer]:c.opts[c.answer];
+  const pick=c.skill==='leak'?LEAKNAME[r.pick]:c.opts[r.pick];
+  const p=`Ты ИИ-наставник в тренажёре безопасной работы с нейросетями. Отвечай по-русски, на «ты», 2–3 коротких предложения, без приветствия и без markdown.
+Пользователь — ${whoText()}. Если уместно, дай приём, который пригодится именно в его сфере.
+Ситуация: ${c.task}
+Запрос в нейросеть: ${c.prompt}
+${c.src?'Исходный документ: '+c.src+'\n':''}${c.ai?'Ответ нейросети: '+c.ai+'\n':''}Правильное решение: ${right}. Пояснение эксперта: ${c.why}
+Пользователь выбрал: ${pick} (${r.pts?'верно':'неверно'}).
+${r.pts?'Коротко похвали и дай один практический приём для реальной работы.':'Мягко объясни, в чём риск такого выбора для компании или для него самого, и дай один приём, как не ошибиться в следующий раз.'} Не повторяй пояснение эксперта дословно.`;
+  try{
+    const out=await sample(p,{modelTier:'default',onText:({text})=>{const e=$('mt');if(e&&S.res===r)e.textContent=text}});
+    r.mentor=out.text;const e=$('mt');if(e&&S.res===r)e.textContent=out.text;
+  }catch(err){const e=$('mt');if(e)e.textContent=err&&err.code==='rate_limited'?'Наставник занят, попробуй позже.':'Наставник сейчас недоступен.';if(err&&err.code==='not_granted')sample=null}
+}
+
+/* ---- адаптивная логика ---- */
+function adapt(ok){
+  const c=S.cur,k=S.sk[c.skill],was=k.lvl,prev=streak();
+  const prevSame=S.hist.filter(h=>h.skill===c.skill).pop();
+  const noErr=c.skill==='error'&&/ошибок нет/i.test(c.opts[c.answer]);
+  k.n++;
+  if(ok){k.best=Math.max(k.best,c.lvl);if(c.lvl===3)k.hard++;k.lvl=Math.min(3,c.lvl+1)}
+  else k.lvl=Math.max(1,c.lvl-1);
+  if(k.hard>=2||k.n>=4)k.done=true;
+  const bonus=ok&&prev+1>=3?S.res.pts:0;S.res.bonus=bonus;
+  S.hist.push({id:c.id,skill:c.skill,lvl:c.lvl,ok,pts:S.res.pts+bonus,title:c.title,gen:!!c.gen,
+    catch:ok&&c.skill==='error'&&!noErr&&c.lvl>=2, calm:ok&&(noErr||(c.skill==='leak'&&c.answer==='send')), back:ok&&!!prevSame&&!prevSame.ok});
+  S.last={skill:c.skill,ok,from:was,to:k.lvl,done:k.done};
+  haptic(ok?'success':'error');
+  if(ok&&prev+1===3)toast('🔥','Серия 3! Баллы ×2, пока не ошибёшься');
+  if(k.done)toast('✅',`Навык «${SK[c.skill]}» закрыт: ${LVN[k.best]} уровень`);
+  else if(ok&&k.lvl>was)toast('⬆️',`Уровень повышен: ${SK[c.skill].toLowerCase()} — ${k.lvl} из 3`);
+  awardBadges();
+}
+
+function awardBadges(){
+  BADGES.forEach(b=>{if(!S.badges.includes(b.id)&&b.t()){S.badges.push(b.id);toast(b.i,'Новый значок: '+b.n)}});
+  const all=[...new Set([...allBadges(),...S.badges])];
+  try{localStorage.setItem('aid.badges',all.join(','))}catch(e){}
+  if(IN_TG&&TG.isVersionAtLeast?.('6.9'))TG.CloudStorage.setItem('badges',all.join(','),()=>{});
+}
+let cloudBadges=[];
+function allBadges(){let l=[];try{l=(localStorage.getItem('aid.badges')||'').split(',')}catch(e){}return [...new Set([...l,...cloudBadges])].filter(id=>BID[id])}
+
+const TQ=[];let tBusy=false;
+function toast(i,t){TQ.push([i,t]);if(!tBusy)nextToast()}
+function nextToast(){
+  const x=TQ.shift(),el=$('toast');
+  if(!x){tBusy=false;return}
+  tBusy=true;el.innerHTML=`<b>${x[0]}</b><span>${esc(x[1])}</span>`;el.classList.add('on');
+  setTimeout(()=>{el.classList.remove('on');setTimeout(nextToast,300)},2400);
+}
+function haptic(type){
+  if(!IN_TG||!TG.HapticFeedback)return;
+  try{type==='light'?TG.HapticFeedback.impactOccurred('light'):TG.HapticFeedback.notificationOccurred(type)}catch(e){}
+}
+/* Прогресс между заходами: в claude.ai его хранит claude.hot, на сайте и в Telegram — localStorage */
+function saveLocal(){if(window.claude)return;try{localStorage.setItem('aid.state',JSON.stringify(S))}catch(e){}}
+function loadLocal(){try{return JSON.parse(localStorage.getItem('aid.state')||'{}')}catch(e){return {}}}
+
+const shareUrl=()=>BOT_URL||SITE_URL||AI_URL;
+function shareText(){
+  const [ri,rn]=rank();
+  return `Я прошёл ИИ-допуск: ${ri} ${rn}, ${pts()} баллов${S.badges.length?`, значков: ${S.badges.length}`:''}. А ты умеешь безопасно работать с нейросетями? Проверь за 10 минут:`;
+}
+async function share(btn){
+  const text=shareText(),url=shareUrl();
+  if(IN_TG){TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text));return}
+  if(navigator.share){try{await navigator.share({text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text+' '+url);btn.textContent='Текст скопирован'}catch(e){btn.textContent='Не получилось скопировать'}
+}
+
+function nextSkill(){
+  const open=ORDER.filter(s=>!S.sk[s].done);
+  if(!open.length)return null;
+  if(!S.last)return open[0];
+  const i=ORDER.indexOf(S.last.skill);
+  for(let j=1;j<=3;j++){const s=ORDER[(i+j)%3];if(!S.sk[s].done)return s}
+  return open[0];
+}
+
+function explain(skill,lvl,gen){
+  const L=S.last;let t='';
+  if(L){
+    const n=SK[L.skill].toLowerCase();
+    if(L.done)t=`Навык «${SK[L.skill]}» закрыт: ${LVN[S.sk[L.skill].best]} уровень. `;
+    else if(L.ok&&L.to>L.from)t=`В навыке «${n}» ты ответил верно — следующее задание там будет сложнее. `;
+    else if(L.ok)t=`В навыке «${n}» ты справился и на сложном уровне — ещё одна проверка, и навык освоен. `;
+    else if(L.to<L.from)t=`В навыке «${n}» была ошибка — следующее задание там будет проще. `;
+    else t=`В навыке «${n}» была ошибка — дам ещё одно задание этого уровня. `;
+  }
+  t+=`Сейчас — «${SK[skill]}», уровень ${lvl} из 3.`;
+  if(gen)t+=' Готовых заданий этого уровня не осталось, поэтому я создал новое под твою сферу.';
+  return t;
+}
+
+async function generate(skill,lvl){
+  if(!sample)return null;
+  const lvlDesc=['','очевидный случай: проблема или данные видны сразу','данные или ошибка спрятаны: косвенные признаки, правдоподобная ошибка','тонкий случай: секрет без персональных данных, выглядит опасно, но безопасно, или ошибка, которую почти не видно'][lvl];
+  const avoid=S.hist.map(h=>h.title).join('; ');
+  const fmt={
+    leak:'{"role":"должность","title":"2-4 слова","task":"ситуация одним предложением","prompt":"полный текст запроса сотрудника в нейросеть с выдуманными данными","answer":"send|redact|block","why":"2 предложения: почему так и что делать"}',
+    error:'{"role":"должность","title":"2-4 слова","task":"ситуация одним предложением","src":"исходный документ или пустая строка","prompt":"запрос сотрудника в нейросеть","ai":"ответ нейросети","opts":["4 варианта ответа на вопрос «что не так с ответом?», один из них может быть «Ошибок нет»"],"answer":0,"why":"2 предложения: в чём ошибка и как её ловить"}',
+    redact:'{"role":"должность","title":"2-4 слова","task":"одно предложение: перепиши запрос без лишних данных","raw":"черновик запроса в нейросеть с выдуманными персональными или чувствительными данными, 2-3 предложения","tokens":["точные подстроки из raw, которые нужно убрать"],"meaning":["1-2 простых регулярных выражения без флагов, которые должны остаться в хорошей версии, например возврат|компенс"]}'
+  }[skill];
+  try{
+    const v=await sample.json(`Ты ИИ-агент в тренажёре безопасной работы с нейросетями в России. Создай одно новое учебное задание.
+Пользователь — ${whoText()}. Возьми рабочую ситуацию из его сферы, но такую, чтобы она была понятна без специальных знаний. Не упоминай реальные компании и конкретные ИИ-сервисы.
+Навык: ${SK[skill]}. Уровень сложности ${lvl} из 3: ${lvlDesc}.
+Все имена, телефоны, номера и компании выдуманные. Язык — русский. Не повторяй темы: ${avoid||'нет'}.
+Верни только JSON такого вида: ${fmt}`,{modelTier:'default'});
+    if(!v||!v.title||!v.task)return null;
+    if(skill==='leak'&&!(v.prompt&&['send','redact','block'].includes(v.answer)&&v.why))return null;
+    if(skill==='error'&&!(v.prompt&&v.ai&&Array.isArray(v.opts)&&v.opts.length>=3&&Number.isInteger(v.answer)&&v.answer>=0&&v.answer<v.opts.length&&v.why))return null;
+    if(skill==='redact'){if(!(v.raw&&Array.isArray(v.tokens)))return null;v.tokens=v.tokens.map(String).filter(t=>t&&v.raw.includes(t));v.meaning=Array.isArray(v.meaning)?v.meaning.map(String).filter(m=>{try{new RegExp(m,'i');return true}catch(e){return false}}):[]}
+    const o={...v,skill,lvl,gen:true,id:'g'+Date.now()};
+    ['role','title','task','prompt','ai','src','why','raw'].forEach(f=>{if(o[f]!=null)o[f]=String(o[f])});
+    if(o.opts)o.opts=o.opts.map(String);
+    return o;
+  }catch(e){if(e&&e.code==='not_granted')sample=null;return null}
+}
+
+async function nextCase(){
+  for(let guard=0;guard<6;guard++){
+    const s=nextSkill();
+    if(!s){return finish()}
+    const lvl=S.sk[s].lvl;
+    let c=BANK.find(b=>b.skill===s&&b.lvl===lvl&&!S.used.includes(b.id));
+    let gen=false;
+    if(!c){
+      S.screen='load';render();
+      c=await generate(s,lvl);gen=!!c;
+      if(!c){
+        c=BANK.filter(b=>b.skill===s&&!S.used.includes(b.id)).sort((a,b)=>Math.abs(a.lvl-lvl)-Math.abs(b.lvl-lvl))[0];
+      }
+    }
+    if(!c){S.sk[s].done=true;continue}
+    S.used.push(c.id);
+    S.why=explain(s,c.lvl,gen);
+    S.cur=c;S.res=null;S.draft='';S.screen='case';render();scrollTo({top:0,behavior:'smooth'});
+    return;
+  }
+  finish();
+}
+
+/* ---- проверка переписанного запроса ---- */
+function localCheck(c,txt){
+  const low=txt.toLowerCase();
+  const leaked=(c.tokens||[]).filter(t=>low.includes(t.toLowerCase()));
+  const kept=(c.meaning||[]).every(m=>new RegExp(m,'i').test(txt));
+  return {pts:!leaked.length&&kept?20:!leaked.length||kept?10:0,leaked,comment:(leaked.length?'В запросе остались чувствительные данные. ':'Лишних данных не осталось. ')+(kept?'Суть задачи сохранена — ИИ сможет помочь.':'Но из запроса пропала суть задачи: ИИ не поймёт, что от него нужно.')};
+}
+async function check(){
+  const c=S.cur,ta=$('draft'),txt=(ta.value||'').trim();
+  if(txt.length<15){ta.focus();return}
+  const b=$('check');b.disabled=true;b.textContent='Проверяю…';
+  let r=localCheck(c,txt);
+  if(sample){
+    try{
+      const v=await sample.json(`Ты ИИ-наставник в тренажёре безопасной работы с нейросетями. Сотрудник переписал запрос для публичной нейросети, чтобы убрать персональные и чувствительные данные (ФИО, телефоны, почту, адреса, номера договоров, ИНН, сведения о здоровье, в том числе родственников, а также косвенные признаки, по которым можно узнать человека), но сохранить суть задачи.
+Исходный запрос: ${c.raw}
+Версия сотрудника: ${txt}
+Верни только JSON: {"leaked":["каждый оставшийся чувствительный фрагмент дословно из версии сотрудника"],"meaning_kept":true,"comment":"2–3 коротких предложения по-русски на «ты»: что получилось, что осталось лишним или чего не хватает. Без markdown."}`,{modelTier:'default'});
+      if(v&&Array.isArray(v.leaked)){const leaked=[...new Set([...v.leaked.map(String),...r.leaked])].slice(0,8),kept=!!v.meaning_kept;r={pts:!leaked.length&&kept?20:!leaked.length||kept?10:0,leaked,comment:String(v.comment||r.comment)}}
+    }catch(e){if(e&&e.code==='not_granted')sample=null}
+  }
+  S.res=r;adapt(r.pts===20);render();
+}
+
+/* ---- итог ---- */
+function finish(){S.screen='final';S.t1=Date.now();awardBadges();haptic('success');render();if(sample&&!S.plan)makePlan()}
+function summary(){
+  return ORDER.map(s=>`${SK[s]}: ${LVN[S.sk[s].best]}`).join('; ');
+}
+function resultCode(){
+  const min=Math.max(1,Math.round(((S.t1||Date.now())-S.t0)/60000));
+  return `ИИ-допуск | сфера: ${S.who.field||'—'} | ИИ: ${FREQ[S.who.freq]||'—'} | данные: ${S.who.data.join(', ')||'—'} | ${ORDER.map(s=>SK[s]+' '+S.sk[s].best+'/3').join(', ')} | заданий: ${S.hist.length} | верно: ${S.hist.filter(h=>h.ok).length} | звание: ${rank()[1]} | значков: ${S.badges.length} | время: ${min} мин | оценка: ${S.rating||'—'}/10`;
+}
+function fallbackPlan(){
+  const weak=ORDER.filter(s=>S.sk[s].best<2);
+  if(!weak.length)return 'Ты уверенно справился со всеми тремя навыками. Правило на каждый день: перед отправкой запроса задай себе два вопроса — «можно ли узнать человека или компанию по этому тексту?» и «чем я проверю ответ?».';
+  const tip={leak:'Перед отправкой спрашивай себя: можно ли по этому тексту узнать человека или условия сделки? Если да — убери или замени.',error:'Сверяй с первоисточником всё, что можно проверить: цифры, даты, номера статей и ставки.',redact:'Перед отправкой пробегись глазами по заглавным буквам и цифрам: это почти всегда имена, номера и суммы.'};
+  return weak.map(s=>`${SK[s]}: ${tip[s]}`).join('\n');
+}
+async function makePlan(){
+  const hist=S.hist.map(h=>`${SK[h.skill]}, уровень ${h.lvl}, «${h.title}»: ${h.ok?'верно':'ошибка'}`).join('\n');
+  try{
+    const out=await sample(`Ты ИИ-агент в тренажёре безопасной работы с нейросетями. Составь личный план для пользователя по итогам прохождения. Пользователь — ${whoText()}; правила должны подходить к его работе и данным, с которыми он имеет дело. Отвечай по-русски, на «ты», без markdown и без приветствия: 1 предложение о сильной стороне, затем 2–3 конкретных правила для повседневной работы, каждое с новой строки и начинается с «— ». Опирайся на ошибки.
+Итоговые уровни: ${summary()}.
+История:
+${hist}`,{modelTier:'default',onText:({text})=>{const e=$('plan');if(e)e.textContent=text}});
+    S.plan=out.text;const e=$('plan');if(e)e.textContent=S.plan;
+  }catch(e){const el=$('plan');if(el)el.textContent=fallbackPlan()}
+}
+function finalView(){
+  const pass=ORDER.every(s=>S.sk[s].best>=2),[ri,rn]=rank(),name=tgName(),all=allBadges();
+  const date=new Date(S.t1||Date.now()).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+  $('stage').innerHTML=`<div class="final">
+  <div class="pass-card">
+    <div class="pc-top"><span>ИИ-допуск</span><span>${esc(date)}</span></div>
+    <div class="pc-rank"><b>${ri}</b><div><small>${pass?'Допуск получен':'Допуск пока не получен'}${name?' · '+esc(name):''}</small><h2>${esc(rn)}</h2></div></div>
+    <div class="lvls">${ORDER.map(s=>{const b=S.sk[s].best;return `<div class="lv"><span>${SK[s]}</span><div class="t">${[1,2,3].map(i=>`<i class="${i<=b?'f':''}"></i>`).join('')}</div><b>${LVN[b]}</b></div>`}).join('')}</div>
+    <div class="pc-foot"><span>${pts()} баллов · ${S.hist.length} заданий</span><span class="pc-badges">${S.badges.map(id=>BID[id].i).join('')}</span></div>
+  </div>
+  ${pass?'':'<p class="muted">Для допуска нужен средний уровень по всем трём навыкам. Пройди ещё раз — задания будут другими.</p>'}
+  <div class="row"><button class="btn" id="share">Поделиться результатом</button><button class="btn ghost" id="again">Пройти заново</button></div>
+  <h3>Значки · ${S.badges.length} из ${BADGES.length}</h3>
+  ${all.length>S.badges.length?`<p class="muted">За все попытки собрано ${all.length} из ${BADGES.length}.</p>`:''}
+  <div class="badges">${BADGES.map(b=>`<div class="bdg ${S.badges.includes(b.id)?'got':''}"><b>${b.i}</b><span><strong>${esc(b.n)}</strong>${esc(b.d)}</span></div>`).join('')}</div>
+  <h3>Твой личный план</h3>
+  <p class="plan" id="plan">${esc(S.plan||(sample?'ИИ-агент составляет план…':fallbackPlan()))}</p>
+  <h3>Насколько тренажёр был полезен?</h3>
+  <div class="rate" id="rate">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-r="${n}" class="${S.rating===n?'sel':''}" aria-label="Оценка ${n}">${n}</button>`).join('')}</div>
+  <h3>Помоги пилоту</h3>
+  <p class="muted">Скопируй строку результата и отправь в форму — так мы поймём, что улучшить.</p>
+  <p class="code" id="code">${esc(resultCode())}</p>
+  <div class="row"><button class="btn ghost" id="copy">Скопировать результат</button>${FORM_URL?`<a class="btn ghost" href="${esc(FORM_URL)}" target="_blank" rel="noopener">Отправить в форму</a>`:''}</div>
+  </div>`;
+}
+
+/* ---- события ---- */
+document.addEventListener('click',async e=>{
+  const t=e.target;
+  const q=t.closest('[data-q]');
+  if(q&&S.screen==='start'){const w=S.who,k=q.dataset.q,v=q.dataset.v;
+    if(k==='data'){const none=DATA[DATA.length-1];if(w.data.includes(v))w.data=w.data.filter(x=>x!==v);else w.data=v===none?[v]:[...w.data.filter(x=>x!==none),v]}
+    else w[k]=v;
+    startView();return}
+  if(t.closest('#go')){const w=S.who;if(!w.field||!w.freq)return;S=fresh();S.who=w;ORDER.forEach(s=>S.sk[s].lvl=startLvl());S.t0=Date.now();nextCase();return}
+  const o=t.closest('.opt');
+  if(o&&!o.disabled&&S.screen==='case'&&!S.res){
+    const c=S.cur,v=c.skill==='leak'?o.dataset.v:+o.dataset.v,ok=v===c.answer;
+    S.res={pick:v,pts:ok?10:0};adapt(ok);render();feedback(true);return;
+  }
+  if(t.closest('#check'))return check();
+  if(t.closest('#next'))return nextCase();
+  const r=t.closest('[data-r]');
+  if(r){S.rating=+r.dataset.r;document.querySelectorAll('#rate button').forEach(b=>b.classList.toggle('sel',+b.dataset.r===S.rating));$('code').textContent=resultCode();return}
+  if(t.closest('#share'))return share(t.closest('#share'));
+  if(t.closest('#copy')){try{await navigator.clipboard.writeText(resultCode());t.textContent='Скопировано'}catch(err){t.textContent='Выдели текст выше и скопируй'}return}
+  if(t.closest('#again')){const w=S.who;S=fresh();S.who=w;render();scrollTo({top:0})}
+});
+document.addEventListener('input',e=>{if(e.target.id==='draft')S.draft=e.target.value});
+
+if(SITE_URL){const l=$('logo');l.innerHTML=`<a href="${esc(SITE_URL)}" style="color:inherit;text-decoration:none">ИИ-допуск</a>`}
+const h=window.claude?.hot;
+h?.snapshot?.(()=>S);
+const start=d=>{if(d&&d.sk&&d.screen){S=d;if(!S.who)S.who={field:'',freq:'',data:[]};if(!S.badges)S.badges=[];if(S.screen==='load')S.screen=S.cur?'case':'start'}render()};
+h?.ready?h.ready(start):start(h?.data??loadLocal());
+
+/* ---- Telegram Mini App ---- */
+function primary(){for(const id of ['next','go','check','share']){const b=$(id);if(b)return b}return null}
+function syncMain(){
+  const M=TG.MainButton,b=primary();
+  if(!b){M.hide();return}
+  const t=b.textContent.trim();if(M.text!==t)M.setText(t);
+  b.disabled?M.disable():M.enable();M.show();
+}
+if(IN_TG){
+  document.body.classList.add('tg');
+  TG.ready();TG.expand();
+  const tp=TG.themeParams||{},st=document.documentElement.style;
+  st.colorScheme=TG.colorScheme==='dark'?'dark':'light';
+  Object.entries({'--bg':tp.secondary_bg_color,'--panel':tp.bg_color,'--ink':tp.text_color,'--mute':tp.hint_color,'--soft':tp.secondary_bg_color}).forEach(([k,v])=>{if(v)st.setProperty(k,v)});
+  try{TG.setHeaderColor('#0b1f4b')}catch(e){}
+  TG.MainButton.setParams({color:'#e0115f',text_color:'#ffffff'});
+  TG.MainButton.onClick(()=>{const b=primary();if(b&&!b.disabled){haptic('light');b.click()}});
+  new MutationObserver(syncMain).observe($('stage'),{subtree:true,childList:true,attributes:true,characterData:true});
+  syncMain();
+  if(TG.isVersionAtLeast?.('6.9'))TG.CloudStorage.getItem('badges',(err,v)=>{if(!err&&v){cloudBadges=v.split(',');if(S.screen==='final')render()}});
+}
+window.claude?.use?.('sample').then(s=>{if(s){sample=s;if(S.screen!=='start')render()}}).catch(()=>{});
+}
+</script>
+</body>
+</html>
