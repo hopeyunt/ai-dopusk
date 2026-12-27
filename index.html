@@ -241,7 +241,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 /* Ссылки, которые меняются: версия тренажёра с ИИ (артефакт claude.ai) и форма заявок от компаний */
 const AI_URL='https://claude.ai/artifact/1fnSwEGdpNeBEqXpKNed8y';
 const LEAD_URL='';
-const BOT_URL=''; /* ссылка на Mini App вида https://t.me/имя_бота/app */
+const BOT_URL='https://t.me/ai_dopusk_bot/app'; /* ссылка на Mini App вида https://t.me/имя_бота/app */
 document.querySelectorAll('[data-tg]').forEach(a=>{if(BOT_URL){a.href=BOT_URL;a.hidden=false}});
 document.querySelectorAll('[data-ai]').forEach(a=>{a.href=AI_URL;a.target='_blank';a.rel='noopener'});
 document.querySelectorAll('[data-lead]').forEach(a=>{
