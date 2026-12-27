@@ -161,7 +161,7 @@ body.tg header{padding-top:12px}
 <main>
   <div class="wrap">
     <section class="card" id="stage"></section>
-    <p class="note">Все имена, телефоны, номера и компании в заданиях выдуманы. Ответы никуда не отправляются, кроме ИИ-наставника.</p>
+    <p class="note">Все имена, телефоны, номера и компании в заданиях выдуманы. Собираем только анонимную статистику прохождения (Яндекс Метрика): какие ответы выбраны и какой уровень. Без имён и без текста, который ты вводишь.</p>
   </div>
 </main>
 
@@ -193,6 +193,29 @@ const SITE_URL='https://hopeyunt.github.io/ai-dopusk/';
 /* Ссылка на Mini App в Telegram, вида https://t.me/имя_бота/app — ею делятся результатом */
 const BOT_URL='https://t.me/ai_dopusk_bot/app';
 const TG=window.Telegram?.WebApp, IN_TG=!!(TG&&TG.initData);
+/* ---- статистика: Яндекс Метрика (только на сайте и в Telegram, не в claude.ai) ---- */
+const YM=116026372;
+/* Метка источника: t.me/ai_dopusk_bot/app?startapp=itmo или …/app/?src=itmo */
+const SRC=String((IN_TG?TG.initDataUnsafe?.start_param:new URLSearchParams(location.search).get('src'))||'direct').slice(0,40);
+const PLATFORM=IN_TG?'telegram':'browser';
+if(!window.claude&&!/tgpreview/.test(location.search)){
+  (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');
+  ym(YM,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true,params:{src:SRC,platform:PLATFORM}});
+  anonId().then(id=>{if(id)ym(YM,'setUserID',id)});
+}
+function goal(name,params){try{if(window.ym)ym(YM,'reachGoal',name,{src:SRC,platform:PLATFORM,...(params||{})})}catch(e){}}
+/* Анонимный номер пользователя: из Telegram id делаем необратимый хеш, в браузере — случайный номер на устройстве */
+async function anonId(){
+  try{
+    if(IN_TG&&TG.initDataUnsafe?.user?.id&&crypto.subtle){
+      const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ai-dopusk:'+TG.initDataUnsafe.user.id));
+      return 'tg_'+[...new Uint8Array(buf)].slice(0,8).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+    let id=localStorage.getItem('aid.uid');
+    if(!id){id='web_'+Math.random().toString(36).slice(2,12);localStorage.setItem('aid.uid',id)}
+    return id;
+  }catch(e){return ''}
+}
 const OFFLINE=!window.claude;
 
 const SK={leak:'Что можно отправить',error:'Проверка ответов ИИ',redact:'Запрос без утечек'};
@@ -280,7 +303,7 @@ function startView(){
   <div class="ask"><p class="q">Где ты работаешь или учишься?</p><div class="chips">${FIELDS.map(f=>ch('field',f,f,w.field===f)).join('')}</div></div>
   <div class="ask"><p class="q">Как часто пользуешься нейросетями?</p><div class="chips">${Object.entries(FREQ).map(([k,l])=>ch('freq',k,l[0].toUpperCase()+l.slice(1),w.freq===k)).join('')}</div></div>
   <div class="ask"><p class="q">С чем работаешь? <small>можно несколько</small></p><div class="chips">${DATA.map(d=>ch('data',d,d,w.data.includes(d))).join('')}</div></div>
-  ${OFFLINE?`<p class="agent"><b>Версия без ИИ</b><span>Сложность подстраивается так же, пояснения готовые. Есть аккаунт Claude? <a href="${esc(AI_URL)}" target="_blank" rel="noopener">Открой версию с ИИ-наставником</a> — он разберёт каждый ответ и составит личный план.</span></p>`:''}
+  ${OFFLINE?`<p class="agent"><b>Версия без ИИ</b><span>Сложность подстраивается так же, пояснения готовые. Есть аккаунт Claude? <a id="ai-link" href="${esc(AI_URL)}" target="_blank" rel="noopener">Открой версию с ИИ-наставником</a> — он разберёт каждый ответ и составит личный план.</span></p>`:''}
   <ul class="how">
     <li><b>Что можно отправить</b>Решаешь, можно ли отправить запрос в публичную нейросеть.</li>
     <li><b>Проверка ответов ИИ</b>Ищешь ошибку в ответе нейросети, если она есть.</li>
@@ -304,7 +327,7 @@ function caseView(){
   let right='';
   if(c.skill==='leak')right=`<p class="q">Что делать с этим запросом?</p><div class="opts">`+LEAK.map(([v,l])=>`<button class="opt ${r?(v===c.answer?'right':v===r.pick?'wrong':''):''}" data-v="${v}" ${r?'disabled':''}>${l}</button>`).join('')+`</div>`;
   else if(c.skill==='error')right=`<p class="q">Что не так с ответом?</p><div class="opts">`+c.opts.map((o,k)=>`<button class="opt ${r?(k===c.answer?'right':k===r.pick?'wrong':''):''}" data-v="${k}" ${r?'disabled':''}>${esc(o)}</button>`).join('')+`</div>`;
-  else right=`<p class="q">Твоя версия запроса</p><textarea id="draft" placeholder="Перепиши запрос: убери лишние данные, но оставь суть задачи" ${r?'disabled':''}>${esc(S.draft)}</textarea><div class="row"><button class="btn" id="check" ${r?'disabled':''}>Проверить</button></div>`;
+  else right=`<p class="q">Твоя версия запроса</p><textarea id="draft" class="ym-disable-keys" placeholder="Перепиши запрос: убери лишние данные, но оставь суть задачи" ${r?'disabled':''}>${esc(S.draft)}</textarea><div class="row"><button class="btn" id="check" ${r?'disabled':''}>Проверить</button></div>`;
   $('stage').innerHTML=`<div class="meta"><span class="tag">Задание ${S.hist.length+(r?0:1)}</span><span>${SK[c.skill]} · уровень ${c.lvl} из 3</span>${c.gen?'<span class="tag alt">Создано ИИ-агентом</span>':''}</div>
   <h2>${esc(c.title)}</h2><p class="task">${esc(c.task)}</p>
   <div class="agent"><b>ИИ-агент</b><span>${esc(agentLine())}</span></div>
@@ -354,6 +377,7 @@ function adapt(ok){
   S.hist.push({id:c.id,skill:c.skill,lvl:c.lvl,ok,pts:S.res.pts+bonus,title:c.title,gen:!!c.gen,
     catch:ok&&c.skill==='error'&&!noErr&&c.lvl>=2, calm:ok&&(noErr||(c.skill==='leak'&&c.answer==='send')), back:ok&&!!prevSame&&!prevSame.ok});
   S.last={skill:c.skill,ok,from:was,to:k.lvl,done:k.done};
+  {const g={n:S.hist.length,task:c.gen?'generated':c.id,skill:c.skill,lvl:c.lvl,ok:ok?1:0};goal('task',g);goal('task_'+S.hist.length,g)}
   haptic(ok?'success':'error');
   if(ok&&prev+1===3)toast('🔥','Серия 3! Баллы ×2, пока не ошибёшься');
   if(k.done)toast('✅',`Навык «${SK[c.skill]}» закрыт: ${LVN[k.best]} уровень`);
@@ -496,7 +520,8 @@ async function check(){
 }
 
 /* ---- итог ---- */
-function finish(){S.screen='final';S.t1=Date.now();awardBadges();haptic('success');render();if(sample&&!S.plan)makePlan()}
+function finish(){S.screen='final';S.t1=Date.now();awardBadges();haptic('success');render();
+  goal('finish',{pass:ORDER.every(s=>S.sk[s].best>=2)?1:0,rank:rank()[1],pts:pts(),tasks:S.hist.length,correct:S.hist.filter(h=>h.ok).length,badges:S.badges.length,min:Math.round((S.t1-S.t0)/60000),...Object.fromEntries(ORDER.map(s=>['lvl_'+s,S.sk[s].best]))});if(sample&&!S.plan)makePlan()}
 function summary(){
   return ORDER.map(s=>`${SK[s]}: ${LVN[S.sk[s].best]}`).join('; ');
 }
@@ -542,7 +567,7 @@ function finalView(){
   <h3>Помоги пилоту</h3>
   <p class="muted">Скопируй строку результата и отправь в форму — так мы поймём, что улучшить.</p>
   <p class="code" id="code">${esc(resultCode())}</p>
-  <div class="row"><button class="btn ghost" id="copy">Скопировать результат</button>${FORM_URL?`<a class="btn ghost" href="${esc(FORM_URL)}" target="_blank" rel="noopener">Отправить в форму</a>`:''}</div>
+  <div class="row"><button class="btn ghost" id="copy">Скопировать результат</button>${FORM_URL?`<a class="btn ghost" id="form" href="${esc(FORM_URL)}" target="_blank" rel="noopener">Отправить в форму</a>`:''}</div>
   </div>`;
 }
 
@@ -554,7 +579,7 @@ document.addEventListener('click',async e=>{
     if(k==='data'){const none=DATA[DATA.length-1];if(w.data.includes(v))w.data=w.data.filter(x=>x!==v);else w.data=v===none?[v]:[...w.data.filter(x=>x!==none),v]}
     else w[k]=v;
     startView();return}
-  if(t.closest('#go')){const w=S.who;if(!w.field||!w.freq)return;S=fresh();S.who=w;ORDER.forEach(s=>S.sk[s].lvl=startLvl());S.t0=Date.now();nextCase();return}
+  if(t.closest('#go')){const w=S.who;if(!w.field||!w.freq)return;goal('profile_done',{field:w.field,freq:w.freq,data:w.data.join(', ')||'—',again:allBadges().length?1:0});S=fresh();S.who=w;ORDER.forEach(s=>S.sk[s].lvl=startLvl());S.t0=Date.now();nextCase();return}
   const o=t.closest('.opt');
   if(o&&!o.disabled&&S.screen==='case'&&!S.res){
     const c=S.cur,v=c.skill==='leak'?o.dataset.v:+o.dataset.v,ok=v===c.answer;
@@ -563,9 +588,12 @@ document.addEventListener('click',async e=>{
   if(t.closest('#check'))return check();
   if(t.closest('#next'))return nextCase();
   const r=t.closest('[data-r]');
-  if(r){S.rating=+r.dataset.r;document.querySelectorAll('#rate button').forEach(b=>b.classList.toggle('sel',+b.dataset.r===S.rating));$('code').textContent=resultCode();return}
-  if(t.closest('#share'))return share(t.closest('#share'));
-  if(t.closest('#copy')){try{await navigator.clipboard.writeText(resultCode());t.textContent='Скопировано'}catch(err){t.textContent='Выдели текст выше и скопируй'}return}
+  if(r){S.rating=+r.dataset.r;goal('rating',{r:S.rating});document.querySelectorAll('#rate button').forEach(b=>b.classList.toggle('sel',+b.dataset.r===S.rating));$('code').textContent=resultCode();return}
+  if(t.closest('#share')){goal('share');return share(t.closest('#share'))}
+  if(t.closest('#form'))goal('form_click');
+  if(t.closest('#ai-link'))goal('open_ai_version');
+  if(t.closest('#again'))goal('again');
+  if(t.closest('#copy')){goal('copy_result');try{await navigator.clipboard.writeText(resultCode());t.textContent='Скопировано'}catch(err){t.textContent='Выдели текст выше и скопируй'}return}
   if(t.closest('#again')){const w=S.who;S=fresh();S.who=w;render();scrollTo({top:0})}
 });
 document.addEventListener('input',e=>{if(e.target.id==='draft')S.draft=e.target.value});

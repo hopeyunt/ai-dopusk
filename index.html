@@ -134,7 +134,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
         <h1>Проверь, умеешь ли ты <em>безопасно</em> работать с нейросетями</h1>
         <p class="lead">Нейросети ускоряют работу, но в них утекают данные клиентов, а их ошибки уходят в отчёты. ИИ-допуск — 10-минутный тренажёр ИИ-грамотности на реальных рабочих ситуациях. Сложность подстраивается под твои ответы.</p>
         <div class="btns">
-          <a class="btn" href="app/">Пройти тренажёр →</a>
+          <a class="btn" href="app/?src=landing">Пройти тренажёр →</a>
           <a class="btn ghost" data-tg href="#" hidden>Открыть в Telegram</a>
           <a class="btn ghost" data-ai href="#">С ИИ-наставником ↗</a>
         </div>
@@ -207,7 +207,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
     </div>
     <div class="btns">
       <a class="btn" data-lead href="#">Оставить заявку для команды</a>
-      <a class="btn ghost" href="app/">Сначала пройти самому</a>
+      <a class="btn ghost" href="app/?src=landing">Сначала пройти самому</a>
     </div>
     <p class="hint" style="color:#9fb0d4" data-lead-hint hidden>Форма заявки появится здесь совсем скоро.</p>
   </div>
@@ -218,7 +218,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
     <p class="kicker">Вопросы</p>
     <h2>Частые вопросы</h2>
     <div class="faq">
-      <details><summary>Мои ответы куда-то отправляются?</summary><p>Нет. В основной версии всё работает прямо в браузере. Все имена, телефоны и компании в заданиях выдуманы.</p></details>
+      <details><summary>Что вы обо мне собираете?</summary><p>Твои тексты и личные данные — нет. Мы собираем только анонимную статистику прохождения через Яндекс Метрику: какие варианты выбраны, какой уровень, дошёл ли до конца. Это нужно, чтобы улучшать задания. Всё, что ты вводишь в поле ответа, не записывается. Все имена, телефоны и компании в заданиях выдуманы.</p></details>
       <details><summary>Чем отличается версия с ИИ-наставником?</summary><p>В ней ИИ-агент объясняет каждый ответ, пишет новые задания под твою сферу и составляет личный план. Для неё нужен аккаунт Claude. Основная версия работает без регистрации и без VPN: сложность подстраивается так же, пояснения готовые.</p></details>
       <details><summary>Тренажёр учит пользоваться конкретной нейросетью?</summary><p>Нет. Он учит принципам, которые подходят для любого ИИ-сервиса.</p></details>
       <details><summary>Что такое «допуск»?</summary><p>Средний уровень или выше по всем трём навыкам. Значит, ты понимаешь главные риски и умеешь их обходить.</p></details>
@@ -229,7 +229,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 <section class="alt final">
   <div class="wrap">
     <h2>Узнай свой уровень за 10 минут</h2>
-    <div class="btns"><a class="btn" href="app/">Пройти тренажёр →</a></div>
+    <div class="btns"><a class="btn" href="app/?src=landing">Пройти тренажёр →</a></div>
   </div>
 </section>
 
@@ -241,6 +241,14 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 /* Ссылки, которые меняются: версия тренажёра с ИИ (артефакт claude.ai) и форма заявок от компаний */
 const AI_URL='https://claude.ai/artifact/1fnSwEGdpNeBEqXpKNed8y';
 const LEAD_URL='';
+const YM=116026372;
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');
+const SRC=(new URLSearchParams(location.search).get('src')||'direct').slice(0,40);
+ym(YM,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true,params:{src:SRC,page:'landing'}});
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;
+  const g=a.matches('[data-tg]')?'land_tg':a.matches('[data-ai]')?'land_ai':a.matches('[data-lead]')?'land_lead':/app\//.test(a.getAttribute('href')||'')?'land_app':'';
+  if(g)ym(YM,'reachGoal',g,{src:SRC});});
+document.querySelectorAll('a[href^="app/"]').forEach(a=>{if(SRC!=='direct')a.href='app/?src='+encodeURIComponent(SRC)});
 const BOT_URL='https://t.me/ai_dopusk_bot/app'; /* ссылка на Mini App вида https://t.me/имя_бота/app */
 document.querySelectorAll('[data-tg]').forEach(a=>{if(BOT_URL){a.href=BOT_URL;a.hidden=false}});
 document.querySelectorAll('[data-ai]').forEach(a=>{a.href=AI_URL;a.target='_blank';a.rel='noopener'});
